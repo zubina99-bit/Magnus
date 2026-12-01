@@ -16,8 +16,8 @@
   <div class="app">
     <nav class="sidebar" aria-label="Main">
       <div class="brand">
-        <span class="brand-mark" aria-hidden="true">W&amp;S</span>
-        <span class="brand-name">Work &amp; Study</span>
+        <span class="brand-mark" aria-hidden="true">M</span>
+        <span class="brand-name">Magnus</span>
       </div>
       <ul class="nav-list">
         <li><a class="nav-link" href="#overview" data-view="overview" aria-label="Overview">
@@ -64,8 +64,6 @@
             <button type="button" role="menuitem" class="menu-item" data-add="study"><span class="swatch swatch-study"></span>Study session</button>
           </div>
         </div>
-        <button type="button" class="btn btn-primary" id="add-task-btn">
-          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add task</button>
         <button type="button" class="btn btn-outline" id="speak-btn">
           <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg>Speak to plan</button>
         <div class="menu-wrap profile-wrap">
@@ -81,7 +79,6 @@
           </div>
         </div>
       </header>
-      {% if g.classroom_demo %}<section class="demo-banner" role="status"><div><strong>Classroom demo account · admin</strong><p>This browser has its own practice workspace. No administrative access. Do not enter personal data.</p></div></section>{% endif %}
       <section class="demo-banner" id="demo-banner" role="status" hidden>
         <div><strong>Demo mode active</strong><p id="demo-clock"></p></div>
         <button type="button" class="btn btn-outline btn-small" id="demo-exit">Return to real mode</button>

@@ -1288,7 +1288,6 @@
     $("add-btn").setAttribute("aria-expanded", "false");
     if (refocus && menuOrigin) menuOrigin.focus();
   }
-  $("add-task-btn").addEventListener("click", function () { closeMenu(false); openTaskForm(null); });
   $("add-btn").addEventListener("click", function (e) { e.stopPropagation(); menu.hidden ? openMenu(e.currentTarget) : closeMenu(true); });
   $("mobile-add").addEventListener("click", function (e) { e.stopPropagation(); menu.hidden ? openMenu(e.currentTarget) : closeMenu(true); });
   menu.addEventListener("keydown", function (e) {

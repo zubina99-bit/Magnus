@@ -47,7 +47,8 @@ async def main():
                 await page.goto(URL)
                 await idle()
                 # Real task is created via HTML before demo loading, and must survive resets.
-                await page.locator("#add-task-btn").click()
+                await page.locator("#add-btn").click()
+                await page.locator('[data-add="task"]').click()
                 await page.locator("#task-dialog").get_by_label("Title", exact=True).fill("Student's own personal task")
                 await page.locator("#f-category").select_option("Personal")
                 await page.get_by_label("Due date and time", exact=True).fill("2032-03-12T12:00")

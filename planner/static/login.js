@@ -122,7 +122,7 @@
     $('account-prompt').textContent = registration ? 'Already have an account?' : 'New here?';
     $('register-toggle').textContent = registration ? 'Sign in' : 'Create account';
     $('password').autocomplete = registration ? 'new-password' : 'current-password';
-    $('account-detail').textContent = registration ? 'Choose a Login ID (3–40 characters) and a password (10–128 characters). No email recovery is available.' : 'Classroom demo · Login ID: admin · Password: admin';
+    $('account-detail').textContent = registration ? 'Choose a Login ID (3–40 characters) and a password (10–128 characters). No email recovery is available.' : 'Sign in with your Login ID and password.';
     $('form-message').textContent = ''; $('login-id').focus();
   });
   $('signin-form').addEventListener('submit', async function (event) {
