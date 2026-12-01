@@ -1,7 +1,7 @@
 variable "github_repository" {
   type        = string
-  default     = "zubina99-bit/Magnus"
-  description = "GitHub owner/name allowed to assume the deploy role via OIDC."
+  default     = "zubina99-bit@322614379/Magnus@1478187602"
+  description = "GitHub OIDC subject prefix (immutable owner@id/repo@id form) allowed to assume the deploy role."
 }
 
 resource "aws_iam_openid_connect_provider" "github" {

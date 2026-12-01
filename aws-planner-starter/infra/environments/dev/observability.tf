@@ -67,6 +67,26 @@ resource "aws_cloudwatch_metric_alarm" "memory" {
   alarm_actions      = [aws_sns_topic.alerts.arn]
 
 }
+resource "aws_cloudwatch_metric_alarm" "disk" {
+  for_each = toset(["/", "/var/lib/planner"])
+
+  alarm_name          = "${var.name}-disk-${each.key == "/" ? "root" : "data"}"
+  namespace           = "CWAgent"
+  metric_name         = "disk_used_percent"
+  statistic           = "Maximum"
+  period              = 300
+  evaluation_periods  = 2
+  threshold           = 85
+  comparison_operator = "GreaterThanThreshold"
+  dimensions = {
+    InstanceId = aws_instance.web.id
+    path       = each.key
+    fstype     = "xfs"
+  }
+  treat_missing_data = "missing"
+  alarm_actions      = [aws_sns_topic.alerts.arn]
+
+}
 resource "aws_cloudwatch_metric_alarm" "rds_storage" {
 
   count               = var.enable_rds ? 1 : 0
