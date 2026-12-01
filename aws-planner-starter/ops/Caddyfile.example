@@ -1,5 +1,5 @@
-# Rendered by ops/host/setup-host.sh: __SITE__ becomes the site address and
-# __TLS_LINE__ becomes "    tls internal" for a bare IPv4 site (self-signed cert;
+# Rendered by ops/host/setup-host.sh: the SITE placeholder becomes the site address and
+# the TLS placeholder becomes "    tls internal" for a bare IPv4 site (self-signed cert;
 # ACME cannot validate a 443 port reachable from only one address) or stays empty
 # for a real hostname (automatic ACME; port 443 must be publicly reachable and
 # DNS must already point at this host).

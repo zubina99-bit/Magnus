@@ -36,7 +36,7 @@ These validate syntax/schema only, not availability, quota, IAM, cost or running
 
 ## Deploy runbook — paid changes require your approval
 Run from PowerShell 7 on Windows, in the `aws-planner-starter` directory. Set your AWS profile first
-(`$env:AWS_PROFILE = 'your-profile'`); region defaults to us-east-1 via `$env:AWS_REGION`.
+(`$env:AWS_PROFILE = 'your-profile'`); region defaults to us-east-2 via `$env:AWS_REGION`.
 
 1. Install AWS CLI v2: download https://awscli.amazonaws.com/AWSCLIV2.msi, verify
    `Get-AuthenticodeSignature .\AWSCLIV2.msi` is `Valid` (Amazon Web Services signer), then
@@ -75,6 +75,13 @@ Run from PowerShell 7 on Windows, in the `aws-planner-starter` directory. Set yo
 
 An instance replacement must reattach the retained data volume in the same AZ; setup-host.sh never
 formats a disk that has an existing filesystem or signatures.
+
+## Running Terraform through WSL
+If Windows `terraform` hangs at "waiting for plugin to start", run it from WSL Ubuntu with Linux Terraform
+installed at `~/bin/terraform`, e.g. `wsl -d Ubuntu -- bash ops/operator/tf-wsl.sh dev plan "-out=dev.tfplan"`.
+After a dev apply, save outputs for the operator scripts:
+`wsl -d Ubuntu -- bash ops/operator/tf-wsl.sh dev output -json | Out-File -Encoding utf8 infra/environments/dev/outputs.json`.
+The deployed dev stack uses us-east-2 because the account's organization policy denies EC2/SSM in us-east-1.
 
 ## Safety and billing
 Applying creates real charges. RDS, EBS, public IPv4, log ingestion and S3 storage are not universally

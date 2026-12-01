@@ -93,13 +93,23 @@ install -m 0755 -o root -g root "${TMPDIR_CADDY}/caddy" /usr/local/bin/caddy
 if [[ "${SITE}" =~ ^[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}$ ]]; then
     SITE_ADDRESS="https://${SITE}"
     TLS_LINE='    tls internal'
+    # Clients send no SNI for IP URLs and EC2 sees only its private address, so
+    # tell Caddy which certificate to use; skip adding its CA to the OS trust store.
+    GLOBAL_OPTIONS=$'{\n    default_sni '"${SITE}"$'\n    skip_install_trust\n}\n'
 else
     SITE_ADDRESS="${SITE}"
     TLS_LINE=''
+    GLOBAL_OPTIONS=''
 fi
-sed -e "s|__SITE__|${SITE_ADDRESS}|g" -e "s|__TLS_LINE__|${TLS_LINE}|g" \
-    "${OPS_DIR}/Caddyfile.example" > /etc/caddy/Caddyfile
+{
+    printf '%s' "${GLOBAL_OPTIONS}"
+    sed -e "s|__SITE__|${SITE_ADDRESS}|g" -e "s|__TLS_LINE__|${TLS_LINE}|g" "${OPS_DIR}/Caddyfile.example"
+} > /etc/caddy/Caddyfile
 /usr/local/bin/caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+# validate runs as root and may create the proxy log; the caddy service must own it.
+touch /var/log/planner/proxy.log
+chown caddy:planner /var/log/planner/proxy.log
+chmod 0640 /var/log/planner/proxy.log
 
 cat > /etc/systemd/system/caddy.service <<'UNIT'
 [Unit]
@@ -140,7 +150,8 @@ sed "s|__PLANNER_NAME__|${NAME}|g" "${OPS_DIR}/cloudwatch-agent.json" \
 
 # --- Enable services ----------------------------------------------------------
 systemctl daemon-reload
-systemctl enable --now caddy.service
+systemctl enable caddy.service
+systemctl restart caddy.service
 systemctl enable planner.service
 if [[ -d /opt/planner/current ]]; then
     systemctl restart planner.service

@@ -49,3 +49,4 @@ backend.hcl
 # Local-only config
 .env
 terraform.tfvars
+outputs.json

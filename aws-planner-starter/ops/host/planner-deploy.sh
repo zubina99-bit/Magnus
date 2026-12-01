@@ -68,16 +68,17 @@ if [[ ! -f "${RELEASE_DIR}/.complete" ]]; then
     aws s3 cp "s3://${BUCKET}/releases/${RELEASE_ID}/planner.tar.gz.sha256" "${WORK}/planner.tar.gz.sha256"
     (cd "${WORK}" && sha256sum -c planner.tar.gz.sha256)
 
-    STAGE="${RELEASE_DIR}.tmp"
-    rm -rf "${STAGE}"
-    mkdir -p "${STAGE}"
-    tar -xzf "${WORK}/planner.tar.gz" -C "${STAGE}"
-    chmod -R go-w,a+rX "${STAGE}"
-    python3.11 -m venv "${STAGE}/.venv"
-    "${STAGE}/.venv/bin/pip" install --no-cache-dir -r "${STAGE}/requirements.txt"
-    (cd "${STAGE}" && PLANNER_DB_PATH="$(mktemp)" .venv/bin/python -c "import app")
-    touch "${STAGE}/.complete"
-    mv -T "${STAGE}" "${RELEASE_DIR}"
+    # Build in the final path: a venv embeds its absolute path and breaks if moved.
+    # A directory without .complete is a failed earlier attempt and is rebuilt.
+    rm -rf "${RELEASE_DIR}"
+    mkdir -p "${RELEASE_DIR}"
+    tar -xzf "${WORK}/planner.tar.gz" -C "${RELEASE_DIR}"
+    python3.11 -m venv "${RELEASE_DIR}/.venv"
+    "${RELEASE_DIR}/.venv/bin/pip" install --no-cache-dir --disable-pip-version-check -r "${RELEASE_DIR}/requirements.txt"
+    chmod -R go-w,a+rX "${RELEASE_DIR}"
+    (cd "${RELEASE_DIR}" && PLANNER_DB_PATH="$(mktemp)" .venv/bin/python -c "import app")
+    test -x "${RELEASE_DIR}/.venv/bin/gunicorn"
+    touch "${RELEASE_DIR}/.complete"
     rm -rf "${WORK}"
     trap - EXIT
 else

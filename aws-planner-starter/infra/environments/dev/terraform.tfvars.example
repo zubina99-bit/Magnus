@@ -1,4 +1,4 @@
-region = "us-east-1"
+region = "us-east-2"
 name   = "magnus-dev"
 # Operator's current home public IP — update this if your ISP changes it.
 https_cidrs              = ["REPLACE_WITH_YOUR_PUBLIC_IP/32"]

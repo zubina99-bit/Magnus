@@ -7,16 +7,17 @@ param(
     [switch]$DryRun
 )
 $ErrorActionPreference = 'Stop'
+$env:PYTHONUTF8 = '1'; [Console]::OutputEncoding = [Text.Encoding]::UTF8
 
 $StarterRoot = Resolve-Path (Join-Path $PSScriptRoot '..\..')
 $PlannerDir = Resolve-Path (Join-Path $StarterRoot '..\planner')
 $DevRoot = Join-Path $StarterRoot 'infra\environments\dev'
 
 # --- Terraform outputs (releases bucket; only needed for a real publish) ------
-$Region = $env:AWS_REGION; if (-not $Region) { $Region = 'us-east-1' }
+$Region = $env:AWS_REGION; if (-not $Region) { $Region = 'us-east-2' }
 $ReleasesBucket = $null
 if (-not $DryRun) {
-    $outputs = terraform "-chdir=$DevRoot" output -json | ConvertFrom-Json
+    $outputs = $(if (Test-Path (Join-Path $DevRoot "outputs.json")) { Get-Content -Raw (Join-Path $DevRoot "outputs.json") } else { terraform "-chdir=$DevRoot" output -json }) | ConvertFrom-Json
     if (-not $outputs) { throw "Could not read terraform outputs from $DevRoot" }
     $ReleasesBucket = $outputs.storage_buckets.value.releases
     if (-not $ReleasesBucket) { throw "terraform output storage_buckets.releases is empty" }

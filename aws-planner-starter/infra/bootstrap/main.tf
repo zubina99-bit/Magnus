@@ -75,7 +75,8 @@ output "state_bucket" {
 }
 variable "budget_email" {
   type        = string
-  description = "Address that receives AWS Budgets alerts. Required; must be confirmed."
+  default     = null
+  description = "Address that receives AWS Budgets alerts. Null creates the budget without email notifications."
 }
 variable "monthly_budget_usd" {
   type        = number
@@ -93,19 +94,15 @@ resource "aws_budgets_budget" "monthly" {
   limit_amount = tostring(var.monthly_budget_usd)
   limit_unit   = "USD"
   time_unit    = "MONTHLY"
-  notification {
-    comparison_operator        = "GREATER_THAN"
-    notification_type          = "ACTUAL"
-    threshold                  = 80
-    threshold_type             = "PERCENTAGE"
-    subscriber_email_addresses = [var.budget_email]
-  }
-  notification {
-    comparison_operator        = "GREATER_THAN"
-    notification_type          = "FORECASTED"
-    threshold                  = 100
-    threshold_type             = "PERCENTAGE"
-    subscriber_email_addresses = [var.budget_email]
+  dynamic "notification" {
+    for_each = var.budget_email == null ? [] : [["ACTUAL", 80], ["FORECASTED", 100]]
+    content {
+      comparison_operator        = "GREATER_THAN"
+      notification_type          = notification.value[0]
+      threshold                  = notification.value[1]
+      threshold_type             = "PERCENTAGE"
+      subscriber_email_addresses = [var.budget_email]
+    }
   }
 
 }

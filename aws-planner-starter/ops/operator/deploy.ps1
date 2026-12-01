@@ -6,12 +6,13 @@ param(
     [Parameter(Mandatory = $true)][string]$ReleaseId
 )
 $ErrorActionPreference = 'Stop'
+$env:PYTHONUTF8 = '1'; [Console]::OutputEncoding = [Text.Encoding]::UTF8
 
 $StarterRoot = Resolve-Path (Join-Path $PSScriptRoot '..\..')
 $DevRoot = Join-Path $StarterRoot 'infra\environments\dev'
-$Region = $env:AWS_REGION; if (-not $Region) { $Region = 'us-east-1' }
+$Region = $env:AWS_REGION; if (-not $Region) { $Region = 'us-east-2' }
 
-$outputs = terraform "-chdir=$DevRoot" output -json | ConvertFrom-Json
+$outputs = $(if (Test-Path (Join-Path $DevRoot "outputs.json")) { Get-Content -Raw (Join-Path $DevRoot "outputs.json") } else { terraform "-chdir=$DevRoot" output -json }) | ConvertFrom-Json
 if (-not $outputs) { throw "Could not read terraform outputs from $DevRoot" }
 $InstanceId = $outputs.instance_id.value
 $Bucket = $outputs.storage_buckets.value.releases
