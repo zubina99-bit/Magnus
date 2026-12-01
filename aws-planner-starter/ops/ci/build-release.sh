@@ -24,6 +24,7 @@ for dir in templates static; do
     [[ -d "${PLANNER_DIR}/${dir}" ]] && cp -r "${PLANNER_DIR}/${dir}" "${STAGE}/${dir}"
 done
 cp "${PLANNER_DIR}/requirements.txt" "${STAGE}/"
+cp "${PLANNER_DIR}/requirements-postgres.txt" "${STAGE}/"
 find "${STAGE}" -type d -name '__pycache__' -prune -exec rm -rf {} +
 
 tar -czf "${OUT_DIR}/planner.tar.gz" -C "${STAGE}" .

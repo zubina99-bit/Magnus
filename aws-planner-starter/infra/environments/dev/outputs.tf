@@ -15,6 +15,16 @@ output "storage_buckets" {
 output "rds_endpoint" {
   value = try(aws_db_instance.planner[0].address, null)
 }
+output "rds_port" {
+  value = try(aws_db_instance.planner[0].port, null)
+}
+output "rds_db_name" {
+  value = try(aws_db_instance.planner[0].db_name, null)
+}
+output "rds_resource_id" {
+  value       = try(aws_db_instance.planner[0].resource_id, null)
+  description = "Resource id used in the rds-db:connect IAM policy ARN."
+}
 output "rds_admin_secret_arn" {
 
   value       = try(aws_db_instance.planner[0].master_user_secret[0].secret_arn, null)

@@ -29,6 +29,26 @@ Required repository variables (Settings → Environments → dev, or repo-level)
 `AWS_DEPLOY_ROLE_ARN`, `AWS_REGION`, `RELEASES_BUCKET`, `INSTANCE_ID`, `DEPLOY_DOCUMENT`, `SITE_URL`.
 All six come from `terraform output` after the dev apply.
 
+## Infrastructure pipeline
+`.github/workflows/infra.yml` plans and applies the dev Terraform from GitHub Actions:
+- On pull requests and pushes to `main` that touch `aws-planner-starter/**` (plus the
+  workflow file), the `plan` job assumes the read-only `magnus-dev-github-tf-plan` role,
+  runs `terraform plan`, and writes a sanitized summary (`{address, actions}` only — never
+  the binary plan or full JSON, since this is a public repo) to the job summary and a
+  3-day artifact.
+- On pushes/`workflow_dispatch` to `main`, the `apply` job waits for approval in the
+  `infra` environment, assumes `magnus-dev-github-tf-apply`, re-plans and fails if the
+  sanitized summary differs from the approved one (state drifted), then applies.
+Both roles live in `infra/bootstrap/github.tf` (local state, applied only from the PC)
+so GitHub can never edit its own permissions.
+Required repository variables/secrets (Settings → Environments → infra, or repo-level):
+`TF_PLAN_ROLE_ARN` and `TF_APPLY_ROLE_ARN` (from bootstrap `terraform output`),
+`TF_STATE_BUCKET` (bootstrap `state_bucket`), `AWS_REGION` (`us-east-2`),
+`TF_NAME` (`magnus-dev`), `TF_HTTPS_CIDRS` (`["0.0.0.0/0"]`),
+`TF_ENABLE_RDS` (`false` until cutover), `TF_POSTGRES_MIGRATION_READY` (`false`),
+`TF_DB_ENGINE_VERSION` (`17.12`), `TF_HOST_DB_ADMIN_ACCESS` (`false`), and secret
+`TF_ALERT_EMAIL`.
+
 Offline schema checks (provider download requires internet, not AWS credentials):
 ```
 terraform fmt -check -recursive infra
@@ -99,6 +119,22 @@ Restore, on the host via SSM:
 3. Extract to a staging dir and copy the `.db` files back over `/var/lib/planner`, preserving
    relative paths (`planner.db`, `planner.db.accounts/<uuid>.db`, ...), owner `planner:planner`.
 4. `systemctl start planner.service` and sign in to verify tasks and reminders.
+
+When `PLANNER_DB_BACKEND=postgres` is set (after `ops/operator/db-cutover.ps1`), the
+SQLite backup keeps running harmlessly, but RDS automated backups (7-day retention)
+are the real database backup; restore an RDS snapshot instead of the nightly tarball.
+
+## PostgreSQL cutover (opt-in)
+The planner runs on SQLite by default; RDS PostgreSQL is opt-in and costs ~$13–15/mo.
+1. Apply dev with `-var enable_rds=true -var postgres_migration_ready=true` (engine
+   version pinned in tfvars). This adds the instance, IAM-auth grants and alarms.
+2. Apply dev again with `-var host_db_admin_access=true` so the EC2 role can read the
+   RDS-managed master secret once.
+3. Run `pwsh ops/operator/db-cutover.ps1`: it creates the `planner_app` IAM login role,
+   snapshots the SQLite files to S3, runs `migrate_sqlite_to_postgres.py`, writes
+   `/etc/planner/db.env` and restarts. `pwsh ops/operator/db-cutover.ps1 -Rollback`
+   removes db.env and returns to SQLite (files are untouched).
+4. Set `host_db_admin_access=false` and apply again to drop the secret access.
 
 ## Running Terraform through WSL
 If Windows `terraform` hangs at "waiting for plugin to start", run it from WSL Ubuntu with Linux Terraform

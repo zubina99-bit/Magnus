@@ -45,6 +45,7 @@ try {
         if (Test-Path $src) { Copy-Item $src (Join-Path $stage $dir) -Recurse }
     }
     Copy-Item (Join-Path $PlannerDir 'requirements.txt') $stage
+    Copy-Item (Join-Path $PlannerDir 'requirements-postgres.txt') $stage
     # Drop caches that may have been copied inside static/templates.
     Get-ChildItem $stage -Recurse -Directory -Filter '__pycache__' |
         Remove-Item -Recurse -Force

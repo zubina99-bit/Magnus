@@ -1,9 +1,9 @@
-"""SQLite-backed authentication; session tokens are never written to browser storage."""
+"""Database-backed authentication; session tokens are never written to browser storage."""
 import hashlib
 import os
 import re
 import secrets
-import sqlite3
+import db as dbmod
 import time
 import uuid
 from contextlib import closing
@@ -133,7 +133,7 @@ def install_auth(app, connect, seed_practice=None):
             try:
                 db.execute('INSERT INTO accounts VALUES (?, ?, ?)', (account['id'], login, hashed))
                 return signed_in(db, account)
-            except sqlite3.IntegrityError:
+            except dbmod.IntegrityError:
                 return jsonify(error='That Login ID is unavailable. Choose another.'), 409
 
     @app.post('/api/auth/login')
@@ -154,7 +154,7 @@ def install_auth(app, connect, seed_practice=None):
             valid = check_password_hash(account['password_hash'] if account else dummy, password)
             if not account or not valid:
                 failures = attempt['failures'] + 1 if attempt and attempt['until'] > now else 1
-                db.execute('INSERT OR REPLACE INTO login_attempts VALUES (?, ?, ?)', (key, failures, now + 600))
+                db.execute('INSERT INTO login_attempts VALUES (?, ?, ?) ON CONFLICT (key) DO UPDATE SET failures=excluded.failures, until=excluded.until', (key, failures, now + 600))
                 db.commit()
                 return jsonify(error='Login ID or password is incorrect.'), 401
             db.execute('DELETE FROM login_attempts WHERE key=?', (key,))

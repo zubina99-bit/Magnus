@@ -75,6 +75,7 @@ if [[ ! -f "${RELEASE_DIR}/.complete" ]]; then
     tar -xzf "${WORK}/planner.tar.gz" -C "${RELEASE_DIR}"
     python3.11 -m venv "${RELEASE_DIR}/.venv"
     "${RELEASE_DIR}/.venv/bin/pip" install --no-cache-dir --disable-pip-version-check -r "${RELEASE_DIR}/requirements.txt"
+    "${RELEASE_DIR}/.venv/bin/pip" install --no-cache-dir --disable-pip-version-check -r "${RELEASE_DIR}/requirements-postgres.txt"
     chmod -R go-w,a+rX "${RELEASE_DIR}"
     (cd "${RELEASE_DIR}" && PLANNER_DB_PATH="$(mktemp)" .venv/bin/python -c "import app")
     test -x "${RELEASE_DIR}/.venv/bin/gunicorn"

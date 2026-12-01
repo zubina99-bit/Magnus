@@ -1,4 +1,4 @@
 region            = "us-east-2"
 state_bucket_name = "magnus-dev-tfstate-REPLACE_WITH_ACCOUNT_ID"
 # budget_email = "you@example.com"  # optional: uncomment to get email alerts
-monthly_budget_usd = 30
+monthly_budget_usd = 45

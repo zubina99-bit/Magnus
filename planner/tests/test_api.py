@@ -6,6 +6,7 @@ import tempfile
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import db as dbmod
 from app import create_app  # noqa: E402
 
 
@@ -25,7 +26,10 @@ class PlannerApiTests(unittest.TestCase):
         return self.client.post("/api/tasks", json=body)
 
     def test_db_created_empty(self):
-        self.assertTrue(os.path.exists(self.db))
+        if dbmod.is_postgres():
+            self.assertTrue(dbmod.target_exists(self.db, self.db))
+        else:
+            self.assertTrue(os.path.exists(self.db))
         self.assertEqual(self.client.get("/api/tasks").get_json(), [])
 
     def test_create_each_category(self):
@@ -114,7 +118,10 @@ class PlannerApiTests(unittest.TestCase):
         try:
             app = create_app(auth_test_bypass=True)
             self.assertEqual(app.config["DATABASE"], path)
-            self.assertTrue(os.path.exists(path))
+            if dbmod.is_postgres():
+                self.assertTrue(dbmod.target_exists(path, path))
+            else:
+                self.assertTrue(os.path.exists(path))
         finally:
             del os.environ["PLANNER_DB_PATH"]
 

@@ -48,6 +48,39 @@ resource "aws_iam_role_policy" "runtime" {
   })
 
 }
+resource "aws_iam_role_policy" "rds_connect" {
+
+  # IAM database authentication: the app connects as planner_app with a token.
+  count = var.enable_rds ? 1 : 0
+  role  = aws_iam_role.ec2.id
+  policy = jsonencode({
+    Version = "2012-10-17", Statement = [
+      {
+        Effect   = "Allow"
+        Action   = ["rds-db:connect"]
+        Resource = "arn:aws:rds-db:${var.region}:${data.aws_caller_identity.current.account_id}:dbuser:${aws_db_instance.planner[0].resource_id}/planner_app"
+      }
+    ]
+  })
+
+}
+resource "aws_iam_role_policy" "db_admin" {
+
+  # Temporary escape hatch for cutover only (set host_db_admin_access = true,
+  # run the cutover, then turn it off again).
+  count = var.enable_rds && var.host_db_admin_access ? 1 : 0
+  role  = aws_iam_role.ec2.id
+  policy = jsonencode({
+    Version = "2012-10-17", Statement = [
+      {
+        Effect   = "Allow"
+        Action   = ["secretsmanager:GetSecretValue"]
+        Resource = aws_db_instance.planner[0].master_user_secret[0].secret_arn
+      }
+    ]
+  })
+
+}
 resource "aws_iam_instance_profile" "web" {
   name = "${var.name}-web"
   role = aws_iam_role.ec2.name

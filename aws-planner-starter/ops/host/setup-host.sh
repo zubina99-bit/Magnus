@@ -87,6 +87,16 @@ chown root:planner /etc/planner/runtime.env
 chmod 750 /etc/planner
 chmod 640 /etc/planner/runtime.env
 
+# --- RDS CA bundle --------------------------------------------------------------
+# Pinned CA bundle for PostgreSQL sslmode=verify-full (used only when the
+# optional RDS backend is switched on by planner-db-cutover).
+RDS_BUNDLE_URL="https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem"
+RDS_BUNDLE_SHA256="90a6f1a7978a1b1b096dca6c57511ca48d3b8cf052f8e704baf358f34ea2f21b"
+curl -fsSL -o /etc/planner/rds-global-bundle.pem "${RDS_BUNDLE_URL}"
+echo "${RDS_BUNDLE_SHA256}  /etc/planner/rds-global-bundle.pem" | sha256sum -c -
+chown root:root /etc/planner/rds-global-bundle.pem
+chmod 0644 /etc/planner/rds-global-bundle.pem
+
 # --- Caddy --------------------------------------------------------------------
 TMPDIR_CADDY="$(mktemp -d)"
 trap 'rm -rf "${TMPDIR_CADDY}"' EXIT
@@ -152,6 +162,7 @@ UNIT
 install -m 0644 -o root -g root "${OPS_DIR}/planner.service.example" /etc/systemd/system/planner.service
 install -m 0750 -o root -g root "${SCRIPT_DIR}/planner-deploy.sh" /usr/local/sbin/planner-deploy
 install -m 0750 -o root -g root "${SCRIPT_DIR}/planner-backup.sh" /usr/local/sbin/planner-backup
+install -m 0750 -o root -g root "${SCRIPT_DIR}/planner-db-cutover.sh" /usr/local/sbin/planner-db-cutover
 
 # --- Nightly backup -----------------------------------------------------------
 cat > /etc/systemd/system/magnus-backup.service <<'UNIT'

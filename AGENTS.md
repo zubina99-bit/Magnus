@@ -31,6 +31,7 @@ use the editor.
 
 ## Planner deliverable
 - Keep the self-contained Flask/SQLite submission in `planner/` independent of the TanStack preview; it must run with Python alone.
+- Offer PostgreSQL only as an opt-in backend via `PLANNER_DB_BACKEND=postgres` (one schema per former SQLite file, RDS IAM authentication); SQLite remains the default for the standalone submission.
 - Select demo SQLite files using validated opaque browser cookies, and persist their fixed clock in the selected database; this keeps resets isolated and consistent across Python restarts.
 - Route browser time decisions through the shared clock helper; only demo mode freezes time, while real mode uses the actual browser clock.
 - Keep voice drafts in the browser and parse English text in a separate Python module; this preserves the standalone submission without external AI credentials or retained audio.

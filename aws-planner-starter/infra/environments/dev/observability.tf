@@ -105,3 +105,21 @@ resource "aws_cloudwatch_metric_alarm" "rds_storage" {
   alarm_actions      = [aws_sns_topic.alerts.arn]
 
 }
+resource "aws_cloudwatch_metric_alarm" "rds_cpu" {
+
+  count               = var.enable_rds ? 1 : 0
+  alarm_name          = "${var.name}-rds-cpu"
+  namespace           = "AWS/RDS"
+  metric_name         = "CPUUtilization"
+  statistic           = "Average"
+  period              = 300
+  evaluation_periods  = 3
+  threshold           = 80
+  comparison_operator = "GreaterThanThreshold"
+  dimensions = {
+    DBInstanceIdentifier = aws_db_instance.planner[0].identifier
+  }
+  treat_missing_data = "missing"
+  alarm_actions      = [aws_sns_topic.alerts.arn]
+
+}

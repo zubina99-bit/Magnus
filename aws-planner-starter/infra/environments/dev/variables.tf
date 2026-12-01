@@ -48,6 +48,13 @@ variable "db_engine_version" {
   description = "Choose and pin a supported PostgreSQL version before enabling RDS."
 
 }
+variable "host_db_admin_access" {
+
+  type        = bool
+  default     = false
+  description = "Temporarily lets the EC2 role read the RDS master secret for cutover; turn off afterwards."
+
+}
 variable "alert_email" {
   type    = string
   default = null

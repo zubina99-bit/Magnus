@@ -7,30 +7,31 @@ resource "aws_db_subnet_group" "planner" {
 }
 resource "aws_db_instance" "planner" {
 
-  count                           = var.enable_rds ? 1 : 0
-  identifier                      = "${var.name}-postgres"
-  engine                          = "postgres"
-  engine_version                  = var.db_engine_version
-  instance_class                  = "db.t4g.micro"
-  allocated_storage               = 20
-  max_allocated_storage           = 50
-  storage_type                    = "gp3"
-  storage_encrypted               = true
-  db_name                         = "planner"
-  username                        = "planner_owner"
-  manage_master_user_password     = true
-  db_subnet_group_name            = aws_db_subnet_group.planner[0].name
-  vpc_security_group_ids          = [aws_security_group.db.id]
-  publicly_accessible             = false
-  multi_az                        = false
-  backup_retention_period         = 7
-  deletion_protection             = true
-  skip_final_snapshot             = false
-  final_snapshot_identifier       = "${var.name}-final"
-  copy_tags_to_snapshot           = true
-  enabled_cloudwatch_logs_exports = ["postgresql"]
-  auto_minor_version_upgrade      = true
-  apply_immediately               = false
+  count                               = var.enable_rds ? 1 : 0
+  identifier                          = "${var.name}-postgres"
+  engine                              = "postgres"
+  engine_version                      = var.db_engine_version
+  instance_class                      = "db.t4g.micro"
+  allocated_storage                   = 20
+  max_allocated_storage               = 50
+  storage_type                        = "gp3"
+  storage_encrypted                   = true
+  db_name                             = "planner"
+  username                            = "planner_owner"
+  manage_master_user_password         = true
+  db_subnet_group_name                = aws_db_subnet_group.planner[0].name
+  vpc_security_group_ids              = [aws_security_group.db.id]
+  publicly_accessible                 = false
+  multi_az                            = false
+  backup_retention_period             = 7
+  deletion_protection                 = true
+  skip_final_snapshot                 = false
+  final_snapshot_identifier           = "${var.name}-final"
+  copy_tags_to_snapshot               = true
+  enabled_cloudwatch_logs_exports     = ["postgresql"]
+  iam_database_authentication_enabled = true
+  auto_minor_version_upgrade          = true
+  apply_immediately                   = false
   lifecycle {
 
     prevent_destroy = true

@@ -1,0 +1,107 @@
+name: Magnus infrastructure
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'aws-planner-starter/infra/**'
+      - '.github/workflows/infra.yml'
+  pull_request:
+    paths:
+      - 'aws-planner-starter/infra/**'
+      - '.github/workflows/infra.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: terraform-dev
+  cancel-in-progress: false
+env:
+  TF_DIR: aws-planner-starter/infra/environments/dev
+  TF_VAR_region: ${{ vars.AWS_REGION }}
+  TF_VAR_name: ${{ vars.TF_NAME }}
+  TF_VAR_https_cidrs: ${{ vars.TF_HTTPS_CIDRS }}
+  TF_VAR_enable_rds: ${{ vars.TF_ENABLE_RDS }}
+  TF_VAR_postgres_migration_ready: ${{ vars.TF_POSTGRES_MIGRATION_READY }}
+  TF_VAR_db_engine_version: ${{ vars.TF_DB_ENGINE_VERSION }}
+  TF_VAR_host_db_admin_access: ${{ vars.TF_HOST_DB_ADMIN_ACCESS }}
+  TF_VAR_alert_email: ${{ secrets.TF_ALERT_EMAIL }}
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3
+        with:
+          terraform_version: '1.17.2'
+          terraform_wrapper: false
+      - name: Assume the read-only plan role via OIDC
+        uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4
+        with:
+          role-to-assume: ${{ vars.TF_PLAN_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: terraform init
+        run: >-
+          terraform -chdir="$TF_DIR" init -input=false
+          -backend-config="bucket=${{ vars.TF_STATE_BUCKET }}"
+          -backend-config="key=planner/dev/terraform.tfstate"
+          -backend-config="region=${{ vars.AWS_REGION }}"
+          -backend-config="encrypt=true"
+          -backend-config="use_lockfile=true"
+      - name: terraform plan
+        run: terraform -chdir="$TF_DIR" plan -input=false -lock-timeout=5m -out=tfplan
+      - name: Sanitized change summary
+        run: |
+          terraform -chdir="$TF_DIR" show -json tfplan \
+            | jq -S '[.resource_changes[] | select(.change.actions != ["no-op"]) | {address, actions: .change.actions}] | sort_by(.address)' \
+            > plan-summary.json
+          echo '### Plan summary (addresses and actions only)' >> "$GITHUB_STEP_SUMMARY"
+          echo '```json' >> "$GITHUB_STEP_SUMMARY"
+          cat plan-summary.json >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: plan-summary
+          path: plan-summary.json
+          retention-days: 3
+  apply:
+    needs: plan
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+    environment: infra
+    permissions:
+      id-token: write
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3
+        with:
+          terraform_version: '1.17.2'
+          terraform_wrapper: false
+      - name: Assume the apply role via OIDC (infra environment approval)
+        uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4
+        with:
+          role-to-assume: ${{ vars.TF_APPLY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        with:
+          name: plan-summary
+      - name: terraform init
+        run: >-
+          terraform -chdir="$TF_DIR" init -input=false
+          -backend-config="bucket=${{ vars.TF_STATE_BUCKET }}"
+          -backend-config="key=planner/dev/terraform.tfstate"
+          -backend-config="region=${{ vars.AWS_REGION }}"
+          -backend-config="encrypt=true"
+          -backend-config="use_lockfile=true"
+      - name: Re-plan and verify state has not drifted
+        run: |
+          terraform -chdir="$TF_DIR" plan -input=false -lock-timeout=5m -out=tfplan
+          terraform -chdir="$TF_DIR" show -json tfplan \
+            | jq -S '[.resource_changes[] | select(.change.actions != ["no-op"]) | {address, actions: .change.actions}] | sort_by(.address)' \
+            > plan-summary-apply.json
+          diff -u plan-summary.json plan-summary-apply.json
+      - name: terraform apply
+        run: terraform -chdir="$TF_DIR" apply -input=false tfplan

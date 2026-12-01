@@ -1,0 +1,4 @@
+# Optional PostgreSQL backend (PLANNER_DB_BACKEND=postgres).
+# psycopg[binary] driver plus boto3 for RDS IAM database auth tokens.
+psycopg[binary]==3.3.9
+boto3==1.44.0
