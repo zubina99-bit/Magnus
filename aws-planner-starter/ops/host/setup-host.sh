@@ -84,6 +84,7 @@ chown planner:planner /var/log/planner
 chmod 770 /var/log/planner
 touch /etc/planner/runtime.env
 chown root:planner /etc/planner/runtime.env
+chown root:planner /etc/planner
 chmod 750 /etc/planner
 chmod 640 /etc/planner/runtime.env
 

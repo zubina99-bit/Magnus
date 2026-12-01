@@ -95,12 +95,18 @@ PGUSER=planner_app
 PGSSLMODE=verify-full
 PGSSLROOTCERT=${BUNDLE}
 AWS_REGION=${REGION}
+# libpq probes ~/.postgresql under verify-full; ProtectHome makes /home unreadable.
+HOME=/var/lib/planner
 EOF
 chown root:planner "${DB_ENV}"
 chmod 0640 "${DB_ENV}"
 systemctl restart planner.service || fail "service restart failed"
-sleep 2
-curl -fsS -o /dev/null "http://127.0.0.1:8000/" || fail "post-cutover health check failed"
+healthy=0
+for _ in $(seq 1 30); do
+    if curl -fsS -o /dev/null "http://127.0.0.1:8000/"; then healthy=1; break; fi
+    sleep 2
+done
+[[ "${healthy}" == 1 ]] || fail "post-cutover health check failed"
 # Query the root schema with the service's own settings to prove PostgreSQL works.
 runuser -u planner -- env $(grep -v '^#' "${DB_ENV}" | xargs) PLANNER_DB_PATH=/var/lib/planner/planner.db     "${VENV}/bin/python" -c "import sys; sys.path.insert(0, '${APP_DIR}'); import db; p='/var/lib/planner/planner.db'; print('accounts in postgres:', db.connect(p, p).execute('SELECT COUNT(*) FROM accounts').fetchone()[0])"     || fail "post-cutover database check failed"
 echo "cutover complete: planner is now on postgresql://${PGHOST}/${PGDATABASE} as planner_app"

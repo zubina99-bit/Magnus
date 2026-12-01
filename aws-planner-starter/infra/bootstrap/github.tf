@@ -92,9 +92,10 @@ resource "aws_iam_role_policy" "github_tf_plan" {
         Resource = "*"
       },
       {
-        Effect   = "Deny"
-        Action   = ["ssm:GetParameter", "ssm:GetParameters", "ssm:GetParametersByPath"]
-        Resource = "*"
+        Effect = "Deny"
+        Action = ["ssm:GetParameter", "ssm:GetParameters", "ssm:GetParametersByPath"]
+        # Account-owned parameters only; public AWS parameters (AMI ids) stay readable.
+        Resource = "arn:aws:ssm:*:${data.aws_caller_identity.current.account_id}:parameter/*"
       },
       {
         Effect   = "Deny"
