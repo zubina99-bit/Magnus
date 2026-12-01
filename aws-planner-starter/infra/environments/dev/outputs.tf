@@ -21,3 +21,15 @@ output "rds_admin_secret_arn" {
   description = "ARN only, not a password. Never give this admin secret to the application role."
 
 }
+output "site_hostname" {
+  value = "${replace(aws_eip.web.public_ip, ".", "-")}.sslip.io"
+}
+output "site_url" {
+  value = "https://${replace(aws_eip.web.public_ip, ".", "-")}.sslip.io"
+}
+output "backups_bucket" {
+  value = aws_s3_bucket.storage["backups"].id
+}
+output "releases_bucket" {
+  value = aws_s3_bucket.storage["releases"].id
+}

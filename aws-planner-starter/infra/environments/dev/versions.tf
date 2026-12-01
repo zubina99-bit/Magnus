@@ -16,7 +16,7 @@ provider "aws" {
   region = var.region
   default_tags {
     tags = {
-      Project = "work-study-planner", Environment = "dev", ManagedBy = "terraform"
+      Project = "magnus", Environment = "dev", ManagedBy = "terraform"
     }
   }
 

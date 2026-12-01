@@ -1,7 +1,9 @@
 region = "us-east-2"
 name   = "magnus-dev"
-# Operator's current home public IP — update this if your ISP changes it.
-https_cidrs              = ["REPLACE_WITH_YOUR_PUBLIC_IP/32"]
+# Public HTTPS: the site uses a Let's Encrypt cert via sslip.io (TLS-ALPN-01 needs
+# port 443 reachable publicly). The app still requires sign-in. To lock the site to
+# specific addresses instead, list IPv4 CIDRs here, e.g. ["203.0.113.10/32"].
+https_cidrs              = ["0.0.0.0/0"]
 enable_rds               = false
 postgres_migration_ready = false
 # db_engine_version = "REPLACE_WITH_SUPPORTED_POSTGRESQL_VERSION"

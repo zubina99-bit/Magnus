@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Work & Study – Week Planner</title>
-  <meta name="description" content="A weekly planner for students who work while attending college: shifts, study sessions, and deadlines on one calendar.">
+  <title>Magnus – Week</title>
+  <meta name="description" content="Magnus — a weekly planner for students who work while attending college: shifts, study sessions, and deadlines on one calendar.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233d3fd1'/%3E%3Cpath d='M8 11h16M8 16h16M8 21h10' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap">
@@ -12,7 +12,7 @@
   <script>try{if(localStorage.getItem('planner-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to planner</a>
+  <a class="skip-link" href="#main">Skip to Magnus</a>
   <div class="app">
     <nav class="sidebar" aria-label="Main">
       <div class="brand">
@@ -23,9 +23,9 @@
         <li><a class="nav-link" href="#overview" data-view="overview" aria-label="Overview">
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z"/></svg>
           <span>Overview</span></a></li>
-        <li><a class="nav-link" href="#week" data-view="week" aria-label="Week Planner">
+        <li><a class="nav-link" href="#week" data-view="week" aria-label="Week">
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></svg>
-          <span>Week Planner</span></a></li>
+          <span>Week</span></a></li>
         <li><a class="nav-link" href="#tasks" data-view="tasks" aria-label="Tasks">
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>
           <span>Tasks</span></a></li>
@@ -45,7 +45,7 @@
     <div class="main" id="main" tabindex="-1">
       <header class="topbar">
         <div class="topbar-title">
-          <h1 id="view-title">Week Planner</h1>
+          <h1 id="view-title">Week</h1>
           <p class="topbar-sub" id="view-sub"></p>
         </div>
         <div class="week-nav" id="week-nav">
@@ -81,7 +81,7 @@
           </div>
         </div>
       </header>
-      {% if g.classroom_demo %}<section class="demo-banner" role="status"><div><strong>Classroom demo account · admin</strong><p>This browser has its own practice planner. No administrative access. Do not enter personal data.</p></div></section>{% endif %}
+      {% if g.classroom_demo %}<section class="demo-banner" role="status"><div><strong>Classroom demo account · admin</strong><p>This browser has its own practice workspace. No administrative access. Do not enter personal data.</p></div></section>{% endif %}
       <section class="demo-banner" id="demo-banner" role="status" hidden>
         <div><strong>Demo mode active</strong><p id="demo-clock"></p></div>
         <button type="button" class="btn btn-outline btn-small" id="demo-exit">Return to real mode</button>
@@ -95,7 +95,7 @@
       <p class="notice-banner" id="page-notice" role="status" hidden></p>
       <p class="example-banner" id="example-banner" hidden>Showing an example week. Example items are marked “Example” and can’t be changed or saved.</p>
 
-      <!-- Week Planner -->
+      <!-- Week -->
       <section class="view view-week" id="view-week" aria-labelledby="view-title">
         <div class="week-layout">
           <div class="calendar-wrap">

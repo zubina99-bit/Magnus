@@ -38,7 +38,7 @@ const flaskBridge: Plugin = {
         if (res.headersSent) { res.end(); return; }
         res.statusCode = 503;
         res.setHeader('Content-Type', 'application/json');
-        res.end(JSON.stringify({ error: 'The Python planner is unavailable. Start Flask and try again.' }));
+        res.end(JSON.stringify({ error: 'Magnus is unavailable. Start Flask and try again.' }));
       });
       req.pipe(upstream);
     });

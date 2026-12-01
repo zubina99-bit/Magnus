@@ -95,7 +95,7 @@ async def main():
 
             # ======== Session 1: Wed Nov 18, 4:00 PM ========
             ctx, page = await open_at(at(18, 16))
-            check("Week Planner is the main view", await page.locator("#view-week").is_visible())
+            check("Week is the main view", await page.locator("#view-week").is_visible())
             check("header shows actual week range", await page.inner_text("#view-title") == "Nov 16 – 22, 2026",
                   await page.inner_text("#view-title"))
             check("today highlighted", await page.inner_text(".cal-dayhead.is-today .cal-date") == "18")

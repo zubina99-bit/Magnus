@@ -66,11 +66,11 @@ def install_auth(app, connect, seed_practice=None):
         # The planner page is only a shell (all data comes from signed-in APIs), so an
         # embedded frame may load it and then authenticate its API calls with a header.
         # Only an explicit top-level browser navigation is redirected to sign in.
-        shell = request.path == '/planner' and request.headers.get('Sec-Fetch-Dest') != 'document'
-        public = shell or request.path == '/' or request.path.startswith('/static/') or request.path in ('/api/auth/login', '/api/auth/register', '/api/auth/me')
+        shell = request.path == '/magnus' and request.headers.get('Sec-Fetch-Dest') != 'document'
+        public = shell or request.path in ('/', '/planner') or request.path.startswith('/static/') or request.path in ('/api/auth/login', '/api/auth/register', '/api/auth/me')
         if not public and not g.account_id:
             if request.path.startswith('/api/'):
-                return jsonify(error='Sign in to open your planner.'), 401
+                return jsonify(error='Sign in to open Magnus.'), 401
             return redirect('/')
 
     def cookie_flags():
@@ -82,7 +82,7 @@ def install_auth(app, connect, seed_practice=None):
         db.execute('DELETE FROM login_sessions WHERE expires<=?', (now,))
         db.execute('INSERT INTO login_sessions VALUES (?, ?, ?)', (digest(token), account['id'], now + 7 * 86400))
         db.commit()
-        response = jsonify(login_id=account['login_id'], redirect='/planner', session=token)
+        response = jsonify(login_id=account['login_id'], redirect='/magnus', session=token)
         response.set_cookie('ws-session', token, max_age=7 * 86400, httponly=True, **cookie_flags())
         response.delete_cookie('ws-demo', **cookie_flags())
         return response

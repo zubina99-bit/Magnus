@@ -1,4 +1,4 @@
-// Work & Study – weekly planner. Plain browser JavaScript, no build step.
+// Magnus – weekly planner. Plain browser JavaScript, no build step.
 // Times are typed in local time, sent to Flask as UTC ISO strings, and shown in local time.
 // Example items live only in this file (never sent to the server) and are clearly marked.
 (function () {
@@ -186,7 +186,7 @@
       tasks = r[0]; events = r[1]; availability = r[2];
       showPageError("");
       render(force);
-    }).catch(function (err) { showPageError("Could not load your planner: " + err.message); });
+    }).catch(function (err) { showPageError("Could not load Magnus: " + err.message); });
   }
   function refreshAfter(promise, onError) {
     return promise.then(function () { return loadAll(true); })
@@ -246,16 +246,16 @@
     $("demo-clock").textContent = fixedClock ? "Clock fixed at " + fmtDue(fixedClock) + " · " + TIMEZONE : "";
     if (view === "week") {
       $("view-title").textContent = weekLabel(weekStart);
-      $("view-sub").textContent = "Week Planner";
-      document.title = "Week of " + weekLabel(weekStart) + " – Work & Study";
+      $("view-sub").textContent = "Week";
+      document.title = "Week of " + weekLabel(weekStart) + " – Magnus";
     } else if (view === "overview") {
       $("view-title").textContent = "Overview";
       $("view-sub").textContent = currentDate().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
-      document.title = "Overview – Work & Study";
+      document.title = "Overview – Magnus";
     } else {
       $("view-title").textContent = "Tasks";
       $("view-sub").textContent = "Deadlines and to-dos across work, college, and personal life";
-      document.title = "Tasks – Work & Study";
+      document.title = "Tasks – Magnus";
     }
   }
 
@@ -955,7 +955,7 @@
     if (!visible.length) {
       var first = all.length === 0;
       var empty = el("li", "empty");
-      empty.appendChild(el("p", "", first ? "Your planner is empty." : "No tasks match these filters."));
+      empty.appendChild(el("p", "", first ? "Nothing planned yet." : "No tasks match these filters."));
       var action = button("btn btn-primary", first ? "Add your first task" : "Clear filters", function () {
         if (first) return openTaskForm(null);
         $("filter-category").value = "All"; $("filter-status").value = "All"; render(true);

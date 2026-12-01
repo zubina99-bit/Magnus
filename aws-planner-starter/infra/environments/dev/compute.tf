@@ -32,6 +32,9 @@ resource "aws_iam_role_policy" "runtime" {
         Effect = "Allow", Action = ["s3:GetObject"], Resource = "${aws_s3_bucket.storage["releases"].arn}/releases/*"
       },
       {
+        Effect = "Allow", Action = ["s3:PutObject"], Resource = "${aws_s3_bucket.storage["backups"].arn}/backups/*"
+      },
+      {
         Effect = "Allow", Action = ["logs:CreateLogStream", "logs:PutLogEvents", "logs:DescribeLogStreams"], Resource = [for group in aws_cloudwatch_log_group.planner : "${group.arn}:*"]
       },
       {

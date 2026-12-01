@@ -1,6 +1,6 @@
 > Detailed pre-login feature guide. The current [README](README.md) governs startup, account storage, authentication and deployment. Its current checks supersede older totals below.
 
-# Work and Study Planner — classroom demo
+# Magnus — classroom demo
 
 A self-contained HTML, CSS, browser JavaScript, Python Flask and SQLite app.
 **Run this folder locally** for the complete standalone Python application; the visible preview now shares its login page. No separate frontend server is needed.

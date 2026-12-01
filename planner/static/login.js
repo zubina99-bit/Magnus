@@ -15,7 +15,7 @@
       // Only request a known destination; the owning page performs navigation. The session
       // travels with the request because embedded previews may block the sign-in cookie.
       window.parent.postMessage({ type: 'work-study:signed-in', session: session || null }, new URL(document.baseURI).origin);
-    } else window.location.assign('/planner');
+    } else window.location.assign('/magnus');
   }
   function isPhone() { return window.innerWidth <= 760; }
   function usesButton() { return isPhone() || reduced.matches; }
@@ -117,7 +117,7 @@
   $('register-toggle').addEventListener('click', function () {
     if (busy) return;
     registration = !registration;
-    $('signin-subtitle').textContent = registration ? 'Create your own planner account' : 'Sign in to your planner';
+    $('signin-subtitle').textContent = registration ? 'Create your Magnus account' : 'Sign in to Magnus';
     $('submit-label').textContent = registration ? 'Create account' : 'Sign in';
     $('account-prompt').textContent = registration ? 'Already have an account?' : 'New here?';
     $('register-toggle').textContent = registration ? 'Sign in' : 'Create account';
@@ -132,10 +132,10 @@
     try {
       var response = await fetch(registration ? '/api/auth/register' : '/api/auth/login', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ login_id: $('login-id').value.trim(), password: $('password').value }) });
       var contentType = response.headers.get('Content-Type') || '';
-      if (!contentType.includes('application/json')) throw new Error('The Python planner is unavailable. Start Flask and try again.');
+      if (!contentType.includes('application/json')) throw new Error('Magnus is unavailable. Start Flask and try again.');
       var result = await response.json(); if (!response.ok) throw new Error(result.error || 'Sign-in failed. Try again.');
       navigateToPlanner(result.session);
-    } catch (error) { $('form-message').textContent = error.message === 'Failed to fetch' ? 'Could not reach the planner. Check your connection and try again.' : error.message; }
+    } catch (error) { $('form-message').textContent = error.message === 'Failed to fetch' ? 'Could not reach Magnus. Check your connection and try again.' : error.message; }
     finally { busy = false; $('signin-submit').disabled = false; $('register-toggle').disabled = false; $('submit-label').textContent = registration ? 'Create account' : 'Sign in'; $('signin-form').removeAttribute('aria-busy'); }
   });
   fetch('/api/auth/me', { credentials: 'same-origin' }).then(function (response) {

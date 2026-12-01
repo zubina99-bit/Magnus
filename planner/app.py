@@ -1,4 +1,4 @@
-"""Work and Study Planner - Flask + SQLite backend."""
+"""Magnus - Flask + SQLite backend."""
 import json
 import os
 import sqlite3
@@ -190,7 +190,7 @@ def create_app(db_path=None, *, auth_test_bypass=False):
 
     @app.after_request
     def private_response(response):
-        if request.path.startswith('/api/') or request.path in ('/', '/planner'):
+        if request.path.startswith('/api/') or request.path in ('/', '/magnus', '/planner'):
             response.headers['Cache-Control'] = 'no-store'
         response.headers['X-Content-Type-Options'] = 'nosniff'
         response.headers['Referrer-Policy'] = 'same-origin'
@@ -367,12 +367,19 @@ def create_app(db_path=None, *, auth_test_bypass=False):
         if app.config['AUTH_TEST_BYPASS']:
             return render_template('index.html')
         if g.account_id:
-            return redirect('/planner')
+            return redirect('/magnus')
         return render_template("login.html")
 
-    @app.get('/planner')
-    def planner():
+    @app.get('/magnus')
+    def magnus():
         return render_template("index.html")
+
+    @app.get('/planner')
+    def planner_redirect():
+        target = '/magnus'
+        if request.query_string:
+            target += '?' + request.query_string.decode('utf-8', 'replace')
+        return redirect(target, 301)
 
     # ---------- isolated classroom demo ----------
     def workspace_info():

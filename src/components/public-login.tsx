@@ -22,11 +22,11 @@ export function PublicLogin() {
       if (event.origin !== window.location.origin || event.source !== frame.current?.contentWindow) return;
       if (event.data?.type === 'work-study:signed-in') {
         if (event.data.session) setPlannerSession(event.data.session);
-        void navigate({ to: '/planner' });
+        void navigate({ to: '/magnus' });
       }
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
   }, [navigate]);
-  return <iframe ref={frame} className="public-document" title="Work and Study sign in" srcDoc={document} />;
+  return <iframe ref={frame} className="public-document" title="Magnus sign in" srcDoc={document} />;
 }

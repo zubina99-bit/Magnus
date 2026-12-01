@@ -30,17 +30,23 @@ class AuthTests(unittest.TestCase):
 
     def test_public_entry_and_protected_planner_and_api(self):
         self.assertEqual(self.client.get('/').status_code, 200)
-        self.assertEqual(self.client.get('/planner', headers={'Sec-Fetch-Dest': 'document'}).status_code, 302)
+        self.assertEqual(self.client.get('/magnus', headers={'Sec-Fetch-Dest': 'document'}).status_code, 302)
         for path in ('tasks','events','availability','workspace'):
             self.assertEqual(self.client.get('/api/'+path).status_code, 401)
         self.assertEqual(self.task().status_code, 401)
+
+    def test_legacy_planner_path_redirects_to_magnus(self):
+        response=self.client.get('/planner')
+        self.assertEqual(response.status_code,301)
+        self.assertEqual(response.headers['Location'],'/magnus')
+        self.assertEqual(self.client.get('/planner?view=tasks').headers['Location'],'/magnus?view=tasks')
 
     def test_session_header_signs_in_when_cookies_are_blocked(self):
         token=self.register().get_json()['session']
         blocked=self.app.test_client(use_cookies=False)
         self.assertEqual(blocked.get('/api/tasks').status_code, 401)
         self.assertEqual(blocked.get('/api/tasks', headers={'X-Planner-Session': token}).status_code, 200)
-        self.assertEqual(blocked.get('/planner').status_code, 200)
+        self.assertEqual(blocked.get('/magnus').status_code, 200)
         self.assertEqual(blocked.post('/api/auth/logout', json={}, headers={'X-Planner-Session': token}).status_code, 200)
         self.assertEqual(blocked.get('/api/tasks', headers={'X-Planner-Session': token}).status_code, 401)
 
@@ -83,7 +89,7 @@ class AuthTests(unittest.TestCase):
         restarted=create_app(self.path).test_client()
         restarted.set_cookie('ws-session',self.client.get_cookie('ws-session').value)
         self.assertTrue(restarted.get('/api/tasks').get_json()[0]['completed'])
-        self.assertEqual(restarted.get('/planner').status_code,200)
+        self.assertEqual(restarted.get('/magnus').status_code,200)
 
     def test_logout_revokes_session_even_if_cookie_is_replayed(self):
         self.register(); token=self.client.get_cookie('ws-session').value

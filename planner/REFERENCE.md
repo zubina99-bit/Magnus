@@ -1,4 +1,4 @@
-# Work & Study – Weekly Planner
+# Magnus – Weekly Planner
 
 A weekly planning app for students who work while attending college. Work shifts, study
 sessions, and assignment deadlines share one week calendar, and a **Needs planning** panel
@@ -91,7 +91,7 @@ The browser test sets `PLANNER_TESTING=1` for its own server, which enables a te
 
 ## Screens
 
-- **Week Planner** (main view, `#week`): seven day columns, a time gutter, and cards placed
+- **Week** (main view, `#week`): seven day columns, a time gutter, and cards placed
   by their real start and end times. Deadlines sit in a separate **Due** row above the
   grid so a due time never looks like a scheduled session. Today is highlighted and a red
   line marks the current time. Use the arrows or **Today** to change weeks.

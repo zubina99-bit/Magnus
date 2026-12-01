@@ -3,7 +3,9 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory = $true)][string]$ReleaseId,
-    [string]$Site
+    [string]$Site,
+    # Optional ACME (Let's Encrypt) contact email for hostname sites.
+    [string]$AcmeEmail = ''
 )
 $ErrorActionPreference = 'Stop'
 $env:PYTHONUTF8 = '1'; [Console]::OutputEncoding = [Text.Encoding]::UTF8
@@ -16,8 +18,9 @@ $outputs = $(if (Test-Path (Join-Path $DevRoot "outputs.json")) { Get-Content -R
 if (-not $outputs) { throw "Could not read terraform outputs from $DevRoot" }
 $InstanceId = $outputs.instance_id.value
 $Bucket = $outputs.storage_buckets.value.releases
+$BackupsBucket = $outputs.storage_buckets.value.backups
 $VolumeId = $outputs.data_volume_id.value
-if (-not $Site) { $Site = $outputs.public_ipv4.value }
+if (-not $Site) { $Site = $outputs.site_hostname.value }
 $Name = (Get-Content (Join-Path $DevRoot 'terraform.tfvars') | Select-String '^name\s*=\s*"([^"]+)"').Matches.Groups[1].Value
 foreach ($v in 'InstanceId', 'Bucket', 'VolumeId', 'Site', 'Name') {
     if (-not (Get-Variable $v -ValueOnly)) { throw "missing value for $v" }
@@ -26,12 +29,13 @@ foreach ($v in 'InstanceId', 'Bucket', 'VolumeId', 'Site', 'Name') {
 $commands = @(
     'set -euo pipefail',
     "export AWS_DEFAULT_REGION=$Region",
+    "export ACME_EMAIL='$AcmeEmail'",
     'TMP=$(mktemp -d); cd "$TMP"',
     "aws s3 cp s3://$Bucket/releases/$ReleaseId/host-ops.tar.gz host-ops.tar.gz",
     "aws s3 cp s3://$Bucket/releases/$ReleaseId/host-ops.tar.gz.sha256 host-ops.tar.gz.sha256",
     'sha256sum -c host-ops.tar.gz.sha256',
     'tar -xzf host-ops.tar.gz',
-    "bash ops/host/setup-host.sh '$Name' '$VolumeId' '$Site'"
+    "bash ops/host/setup-host.sh '$Name' '$VolumeId' '$Site' '$BackupsBucket'"
 )
 $params = @{
     DocumentName   = 'AWS-RunShellScript'

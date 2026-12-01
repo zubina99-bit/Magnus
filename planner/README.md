@@ -1,7 +1,7 @@
-# Work & Study Planner
+# Magnus
 
 HTML, CSS and browser JavaScript, served by Python Flask, with SQLite storage.
-The public `/` page is the new sign-in page; successful sign-in opens `/planner`.
+The public `/` page is the new sign-in page; successful sign-in opens `/magnus` (the old `/planner` URL redirects there).
 The same login design is visible in the Lovable preview. Running this folder does
 **not** require a separate frontend server.
 

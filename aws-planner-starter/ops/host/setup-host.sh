@@ -1,17 +1,19 @@
 #!/usr/bin/env bash
-# setup-host.sh NAME DATA_VOLUME_ID SITE
+# setup-host.sh NAME DATA_VOLUME_ID SITE [BACKUPS_BUCKET]
 # One-time host preparation for the planner. Run as root on AL2023 via SSM.
 # Idempotent: safe to re-run. SITE is either a public IPv4 (self-signed TLS) or a
-# DNS hostname (automatic ACME; port 443 must be publicly reachable).
+# DNS hostname (automatic ACME; port 443 must be publicly reachable). When
+# BACKUPS_BUCKET is given, the nightly magnus-backup.timer is enabled.
 set -euo pipefail
 
-if [[ $# -ne 3 ]]; then
-    echo "usage: $0 NAME DATA_VOLUME_ID SITE" >&2
+if [[ $# -lt 3 || $# -gt 4 ]]; then
+    echo "usage: $0 NAME DATA_VOLUME_ID SITE [BACKUPS_BUCKET]" >&2
     exit 2
 fi
 NAME="$1"
 DATA_VOLUME_ID="$2"
 SITE="$3"
+BACKUPS_BUCKET="${4:-}"
 
 if [[ "$(id -u)" -ne 0 ]]; then
     echo "must run as root" >&2
@@ -73,8 +75,11 @@ chown planner:planner /var/lib/planner
 chmod 750 /var/lib/planner
 
 # --- Directories --------------------------------------------------------------
-mkdir -p /opt/planner/releases /var/log/planner /etc/planner /etc/caddy
+mkdir -p /opt/planner/releases /var/log/planner /etc/planner /etc/caddy /var/lib/caddy
 chmod 755 /opt/planner /opt/planner/releases
+# Caddy's ACME storage (certificates, accounts) lives under /var/lib/caddy.
+chown caddy:caddy /var/lib/caddy
+chmod 700 /var/lib/caddy
 chown planner:planner /var/log/planner
 chmod 770 /var/log/planner
 touch /etc/planner/runtime.env
@@ -99,7 +104,12 @@ if [[ "${SITE}" =~ ^[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}$ ]]; then
 else
     SITE_ADDRESS="${SITE}"
     TLS_LINE=''
+    # Hostname site: automatic ACME (TLS-ALPN-01 on port 443; port 80 stays closed).
+    # Optional ACME contact email via ACME_EMAIL env var.
     GLOBAL_OPTIONS=''
+    if [[ -n "${ACME_EMAIL:-}" ]]; then
+        GLOBAL_OPTIONS=$'{\n    email '"${ACME_EMAIL}"$'\n}\n'
+    fi
 fi
 {
     printf '%s' "${GLOBAL_OPTIONS}"
@@ -141,6 +151,41 @@ UNIT
 # --- planner.service ----------------------------------------------------------
 install -m 0644 -o root -g root "${OPS_DIR}/planner.service.example" /etc/systemd/system/planner.service
 install -m 0750 -o root -g root "${SCRIPT_DIR}/planner-deploy.sh" /usr/local/sbin/planner-deploy
+install -m 0750 -o root -g root "${SCRIPT_DIR}/planner-backup.sh" /usr/local/sbin/planner-backup
+
+# --- Nightly backup -----------------------------------------------------------
+cat > /etc/systemd/system/magnus-backup.service <<'UNIT'
+[Unit]
+Description=Magnus nightly SQLite backup to S3
+After=network-online.target
+Wants=network-online.target
+RequiresMountsFor=/var/lib/planner
+
+[Service]
+Type=oneshot
+User=root
+EnvironmentFile=/etc/planner/backup.env
+ExecStart=/usr/local/sbin/planner-backup ${BACKUPS_BUCKET}
+UNIT
+cat > /etc/systemd/system/magnus-backup.timer <<'UNIT'
+[Unit]
+Description=Nightly Magnus backup
+
+[Timer]
+OnCalendar=*-*-* 03:00:00 UTC
+Persistent=true
+RandomizedDelaySec=15m
+
+[Install]
+WantedBy=timers.target
+UNIT
+if [[ -n "${BACKUPS_BUCKET}" ]]; then
+    printf 'BACKUPS_BUCKET=%s\n' "${BACKUPS_BUCKET}" > /etc/planner/backup.env
+    chown root:root /etc/planner/backup.env
+    chmod 0640 /etc/planner/backup.env
+else
+    echo "no backups bucket given; magnus-backup.timer left disabled"
+fi
 
 # --- CloudWatch agent ---------------------------------------------------------
 sed "s|__PLANNER_NAME__|${NAME}|g" "${OPS_DIR}/cloudwatch-agent.json" \
@@ -153,6 +198,9 @@ systemctl daemon-reload
 systemctl enable caddy.service
 systemctl restart caddy.service
 systemctl enable planner.service
+if [[ -n "${BACKUPS_BUCKET}" ]]; then
+    systemctl enable --now magnus-backup.timer
+fi
 if [[ -d /opt/planner/current ]]; then
     systemctl restart planner.service
 else

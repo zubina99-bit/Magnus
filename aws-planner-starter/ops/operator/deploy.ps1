@@ -16,8 +16,8 @@ $outputs = $(if (Test-Path (Join-Path $DevRoot "outputs.json")) { Get-Content -R
 if (-not $outputs) { throw "Could not read terraform outputs from $DevRoot" }
 $InstanceId = $outputs.instance_id.value
 $Bucket = $outputs.storage_buckets.value.releases
-$PublicIp = $outputs.public_ipv4.value
-foreach ($v in 'InstanceId', 'Bucket') {
+$SiteUrl = $outputs.site_url.value
+foreach ($v in 'InstanceId', 'Bucket', 'SiteUrl') {
     if (-not (Get-Variable $v -ValueOnly)) { throw "missing value for $v" }
 }
 
@@ -52,4 +52,11 @@ Write-Host "`n--- stdout ---`n$($inv.StandardOutputContent)"
 Write-Host "`n--- stderr ---`n$($inv.StandardErrorContent)"
 Write-Host "status: $status  exit code: $($inv.ResponseCode)"
 if ($status -ne 'Success' -or $inv.ResponseCode -ne 0) { exit 1 }
-Write-Host "`nsite: https://$PublicIp/  (self-signed cert warning is expected for an IP site)"
+try {
+    $health = Invoke-WebRequest -Uri "$SiteUrl/magnus" -UseBasicParsing -TimeoutSec 30 -MaximumRedirection 5
+    Write-Host "health check $SiteUrl/magnus -> $($health.StatusCode)"
+} catch {
+    Write-Host "health check $SiteUrl/magnus failed: $($_.Exception.Message)"
+    exit 1
+}
+Write-Host "`nsite: $SiteUrl/"
