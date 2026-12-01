@@ -1,0 +1,36 @@
+# Disabled template: rename only after configuring restricted OIDC and the infra-plan environment.
+name: Infrastructure plan (never applies)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: planner-terraform-dev
+  cancel-in-progress: false
+jobs:
+  plan:
+    environment: infra-plan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: '1.10.5'
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_PLAN_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: Initialize reviewed remote state
+        working-directory: infra/environments/dev
+        env:
+          STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
+          AWS_REGION: ${{ vars.AWS_REGION }}
+        run: |
+          terraform init -input=false             -backend-config="bucket=$STATE_BUCKET"             -backend-config="key=planner/dev/terraform.tfstate"             -backend-config="region=$AWS_REGION"             -backend-config="encrypt=true"             -backend-config="use_lockfile=true"
+      - name: Plan only; do not publish sensitive state/plan artifacts
+        working-directory: infra/environments/dev
+        run: terraform plan -input=false -lock-timeout=5m -var-file=terraform.tfvars
+# Plan role: needed resource Describe/Get/List plus scoped state-key Get/Put and lock Get/Put/Delete.
+# Plan is not entirely read-only: remote state locking writes a .tflock object.
+# Do not run this on fork PRs or attach AdministratorAccess.

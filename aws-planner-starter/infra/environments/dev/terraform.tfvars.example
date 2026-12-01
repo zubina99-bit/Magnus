@@ -1,0 +1,8 @@
+region = "us-east-1"
+name   = "magnus-dev"
+# Operator's current home public IP — update this if your ISP changes it.
+https_cidrs              = ["REPLACE_WITH_YOUR_PUBLIC_IP/32"]
+enable_rds               = false
+postgres_migration_ready = false
+# db_engine_version = "REPLACE_WITH_SUPPORTED_POSTGRESQL_VERSION"
+# alert_email = "YOUR_CONFIRMED_ALERT_ADDRESS"

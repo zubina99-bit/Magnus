@@ -1,0 +1,47 @@
+{
+  "agent": {
+    "metrics_collection_interval": 60,
+    "omit_hostname": true
+  },
+  "metrics": {
+    "namespace": "CWAgent",
+    "append_dimensions": {
+      "InstanceId": "${aws:InstanceId}"
+    },
+    "metrics_collected": {
+      "mem": {
+        "measurement": [
+          "mem_used_percent"
+        ]
+      },
+      "disk": {
+        "measurement": [
+          "used_percent"
+        ],
+        "resources": [
+          "/",
+          "/var/lib/planner"
+        ],
+        "drop_device": true
+      }
+    }
+  },
+  "logs": {
+    "logs_collected": {
+      "files": {
+        "collect_list": [
+          {
+            "file_path": "/var/log/planner/app.log",
+            "log_group_name": "/__PLANNER_NAME__/app",
+            "log_stream_name": "{instance_id}"
+          },
+          {
+            "file_path": "/var/log/planner/proxy.log",
+            "log_group_name": "/__PLANNER_NAME__/proxy",
+            "log_stream_name": "{instance_id}"
+          }
+        ]
+      }
+    }
+  }
+}

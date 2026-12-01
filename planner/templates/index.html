@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Work & Study – Week Planner</title>
+  <meta name="description" content="A weekly planner for students who work while attending college: shifts, study sessions, and deadlines on one calendar.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233d3fd1'/%3E%3Cpath d='M8 11h16M8 16h16M8 21h10' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  <script>try{if(localStorage.getItem('planner-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to planner</a>
+  <div class="app">
+    <nav class="sidebar" aria-label="Main">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">W&amp;S</span>
+        <span class="brand-name">Work &amp; Study</span>
+      </div>
+      <ul class="nav-list">
+        <li><a class="nav-link" href="#overview" data-view="overview" aria-label="Overview">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z"/></svg>
+          <span>Overview</span></a></li>
+        <li><a class="nav-link" href="#week" data-view="week" aria-label="Week Planner">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></svg>
+          <span>Week Planner</span></a></li>
+        <li><a class="nav-link" href="#tasks" data-view="tasks" aria-label="Tasks">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>
+          <span>Tasks</span></a></li>
+      </ul>
+      <button type="button" class="nav-link nav-button" id="hours-btn" aria-label="Study hours">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>
+        <span>Study hours</span></button>
+      <div class="sidebar-foot">
+        <label class="switch">
+          <input type="checkbox" id="examples-toggle">
+          <span>Show example week</span>
+        </label>
+        <p class="sidebar-note">Examples are never saved.</p>
+      </div>
+    </nav>
+
+    <div class="main" id="main" tabindex="-1">
+      <header class="topbar">
+        <div class="topbar-title">
+          <h1 id="view-title">Week Planner</h1>
+          <p class="topbar-sub" id="view-sub"></p>
+        </div>
+        <div class="week-nav" id="week-nav">
+          <button type="button" class="icon-btn" id="prev-week" aria-label="Previous week">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button type="button" class="btn btn-outline" id="today-btn">Today</button>
+          <button type="button" class="icon-btn" id="next-week" aria-label="Next week">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+        <div class="add-menu" id="add-menu">
+          <button type="button" class="btn btn-primary" id="add-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="add-menu-list">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> Add</button>
+          <div class="menu" id="add-menu-list" role="menu" hidden>
+            <button type="button" role="menuitem" class="menu-item" data-add="task"><span class="swatch swatch-deadline"></span>Task or deadline</button>
+            <button type="button" role="menuitem" class="menu-item" data-add="shift"><span class="swatch swatch-shift"></span>Work shift</button>
+            <button type="button" role="menuitem" class="menu-item" data-add="study"><span class="swatch swatch-study"></span>Study session</button>
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary" id="add-task-btn">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add task</button>
+        <button type="button" class="btn btn-outline" id="speak-btn">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg>Speak to plan</button>
+        <div class="menu-wrap profile-wrap">
+          <button type="button" class="btn btn-outline profile-btn" id="profile-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="profile-menu">
+            <span class="avatar" aria-hidden="true">{{ (g.login_id or 'me')[:1]|upper }}</span>{{ g.login_id or 'Account' }}
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="menu profile-menu" id="profile-menu" role="menu" hidden>
+            <p class="menu-label">Signed in as <strong>{{ g.login_id or 'you' }}</strong></p>
+            <p class="menu-label">Theme</p>
+            <button type="button" role="menuitemradio" class="menu-item" data-theme-choice="light" aria-checked="true">Light</button>
+            <button type="button" role="menuitemradio" class="menu-item" data-theme-choice="dark" aria-checked="false">Dark</button>
+            {% if not config.AUTH_TEST_BYPASS %}<hr class="menu-sep"><button type="button" role="menuitem" class="menu-item menu-danger" id="logout-btn">Sign out</button>{% endif %}
+          </div>
+        </div>
+      </header>
+      {% if g.classroom_demo %}<section class="demo-banner" role="status"><div><strong>Classroom demo account · admin</strong><p>This browser has its own practice planner. No administrative access. Do not enter personal data.</p></div></section>{% endif %}
+      <section class="demo-banner" id="demo-banner" role="status" hidden>
+        <div><strong>Demo mode active</strong><p id="demo-clock"></p></div>
+        <button type="button" class="btn btn-outline btn-small" id="demo-exit">Return to real mode</button>
+      </section>
+
+      <section class="reminder-panel" id="reminder-panel" aria-live="polite" aria-labelledby="reminder-heading" hidden>
+        <h2 id="reminder-heading">In-app reminders</h2>
+        <ul id="reminder-list"></ul>
+      </section>
+      <p class="error-banner" id="page-error" role="alert" hidden></p>
+      <p class="notice-banner" id="page-notice" role="status" hidden></p>
+      <p class="example-banner" id="example-banner" hidden>Showing an example week. Example items are marked “Example” and can’t be changed or saved.</p>
+
+      <!-- Week Planner -->
+      <section class="view view-week" id="view-week" aria-labelledby="view-title">
+        <div class="week-layout">
+          <div class="calendar-wrap">
+            <div class="day-picker" id="day-picker" role="group" aria-label="Choose a day"></div>
+            <div class="calendar" id="calendar" aria-label="Week calendar"></div>
+            <div class="agenda" id="agenda" aria-live="polite"></div>
+          </div>
+          <aside class="needs-panel" aria-labelledby="needs-heading">
+            <h2 id="needs-heading">Needs planning</h2>
+            <p class="panel-hint">Assignments with effort still to schedule.</p>
+            <ul class="needs-list" id="needs-list"></ul>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Overview -->
+      <section class="view view-overview" id="view-overview" hidden>
+        <div class="overview-grid">
+          <section class="ov-block" aria-labelledby="ov-today-h">
+            <h2 id="ov-today-h">Today</h2>
+            <div class="agenda" id="ov-today"></div>
+          </section>
+          <section class="ov-block" aria-labelledby="ov-week-h">
+            <h2 id="ov-week-h">This week</h2>
+            <div class="stats" id="ov-stats"></div>
+            <div id="ov-conflicts-block" hidden>
+              <h3>Schedule conflicts</h3>
+              <ul class="mini-list" id="ov-conflicts"></ul>
+            </div>
+            <h3>Next deadlines</h3>
+            <ul class="mini-list" id="ov-deadlines"></ul>
+          </section>
+          <section class="ov-block" aria-labelledby="ov-needs-h">
+            <h2 id="ov-needs-h">Needs planning</h2>
+            <ul class="needs-list" id="ov-needs"></ul>
+          </section>
+        </div>
+      </section>
+
+      <!-- Tasks -->
+      <section class="view view-tasks" id="view-tasks" hidden>
+        <div class="filters" aria-label="Filters">
+          <label>Category
+            <select id="filter-category">
+              <option>All</option><option>Work</option><option>College</option><option>Personal</option>
+            </select>
+          </label>
+          <label>Status
+            <select id="filter-status">
+              <option>All</option><option>Pending</option><option>Completed</option>
+            </select>
+          </label>
+        </div>
+        <ul class="task-list" id="task-list"></ul>
+      </section>
+    </div>
+  </div>
+
+  <div class="mobile-bar" id="mobile-bar">
+    <button type="button" class="btn btn-outline" id="mobile-find">Find time</button>
+    <button type="button" class="btn btn-primary" id="mobile-add" aria-haspopup="menu">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> Add</button>
+  </div>
+
+  <dialog class="dialog" id="demo-dialog" aria-labelledby="demo-title">
+    <form id="demo-form" novalidate>
+      <h2 id="demo-title">Load demo week</h2>
+      <p class="dialog-note">Resets only your demo workspace. Your own tasks and study hours stay unchanged.</p>
+      <label>Demo week (choose any day)<input type="date" id="demo-week" required></label>
+      <p class="form-error" id="demo-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-ghost" id="demo-cancel">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="demo-load">Load demo week</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="dialog voice-dialog" id="voice-dialog" aria-labelledby="voice-title">
+    <form id="voice-form" novalidate>
+      <h2 id="voice-title">Speak to plan</h2>
+      <p id="voice-state" class="panel-hint" role="status" aria-live="polite">Ready</p>
+      <div class="voice-controls">
+        <button type="button" class="btn btn-outline" id="voice-start">Start listening</button>
+        <button type="button" class="btn btn-outline" id="voice-stop" disabled>Stop</button>
+        <button type="button" class="btn btn-ghost" id="voice-cancel">Cancel</button>
+      </div>
+      <label id="voice-entry-label">Your plan (speak or type)<textarea id="voice-transcript" rows="3" maxlength="4000"></textarea></label>
+      <button type="button" class="btn btn-outline" id="voice-parse">Review plan</button>
+      <section id="voice-review" class="voice-review" hidden>
+        <h3>Review your plan</h3>
+        <p id="voice-original" class="voice-original"></p>
+        <p id="voice-question" class="dialog-note" role="status"></p>
+        <div id="voice-date-choices" class="voice-controls"></div>
+        <label>Task title<input id="v-title" maxlength="200" required></label>
+        <label>Category<select id="v-category"><option>Work</option><option selected>College</option><option>Personal</option></select></label>
+        <div class="field-row">
+          <label>Due date<input type="date" id="v-date" required></label>
+          <label>Due time (optional)<input type="time" id="v-time"><span id="voice-time-label">Time unspecified</span></label>
+        </div>
+        <label>Estimated study minutes<input type="number" id="v-estimate" min="15" max="6000"></label>
+        <label class="voice-check"><input type="checkbox" id="v-wants">Set a reminder</label>
+        <label>First reminder<input type="datetime-local" id="v-reminder"></label>
+        <div class="field-row">
+          <label>Repeats<select id="v-repeat"><option value="none">Once</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="interval">Every N hours</option></select></label>
+          <label id="v-interval-label" hidden>Every (hours)<input type="number" id="v-interval" min="1" max="168" step="1"></label>
+        </div>
+        <div id="v-reminder-settings" class="reminder-settings"></div>
+        <p id="voice-preview" class="dialog-note" aria-live="polite"></p>
+        <button type="submit" class="btn btn-primary" id="voice-save">Create task and reminder</button>
+      </section>
+      <p class="form-error" id="voice-error" role="alert" hidden></p>
+      <div id="voice-saved" hidden>
+        <p role="status">Task saved.</p>
+        <div class="dialog-actions">
+          <button type="button" class="btn btn-ghost" id="voice-done">Done</button>
+          <button type="button" class="btn btn-primary" id="voice-find">Find study time</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Task dialog -->
+  <dialog class="dialog" id="task-dialog" aria-labelledby="form-title">
+    <form id="task-form" novalidate>
+      <h2 id="form-title">Add task</h2>
+      <p class="dialog-note" id="task-example-note" hidden>This is an example. Changes can’t be saved.</p>
+      <label>Title<input id="f-title" maxlength="200" required autocomplete="off"></label>
+      <div class="field-row">
+        <label>Category
+          <select id="f-category">
+            <option>Work</option><option selected>College</option><option>Personal</option>
+          </select>
+        </label>
+        <label>Estimated effort (minutes)
+          <input type="number" id="f-estimate" min="15" max="6000" step="15" inputmode="numeric" placeholder="e.g. 240">
+        </label>
+      </div>
+      <label>Due date and time<input type="datetime-local" id="f-due" required></label>
+      <label class="voice-check"><input type="checkbox" id="f-date-only">Time unspecified</label>
+      <label>Reminder (optional)<input type="datetime-local" id="f-reminder"></label>
+      <div class="field-row">
+        <label>Repeats<select id="f-repeat"><option value="none">Once</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="interval">Every N hours</option></select></label>
+        <label id="f-interval-label" hidden>Every (hours)<input type="number" id="f-interval" min="1" max="168" step="1"></label>
+      </div>
+      <div id="f-reminder-settings" class="reminder-settings"></div>
+      <p class="form-error" id="form-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-ghost" id="cancel-btn">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="save-btn">Add task</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="dialog" id="reminder-dialog" aria-labelledby="reminder-edit-title">
+    <form id="reminder-form" novalidate>
+      <h2 id="reminder-edit-title">Edit in-app reminder</h2>
+      <p id="reminder-task-title" class="dialog-note"></p>
+      <label>First reminder<input type="datetime-local" id="r-reminder"></label>
+      <div class="field-row">
+        <label>Repeats<select id="r-repeat"><option value="none">Once</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="interval">Every N hours</option></select></label>
+        <label id="r-interval-label" hidden>Every (hours)<input type="number" id="r-interval" min="1" max="168" step="1"></label>
+      </div>
+      <div id="r-reminder-settings" class="reminder-settings"></div>
+      <p id="reminder-edit-error" class="form-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-ghost" id="reminder-edit-cancel">Cancel</button>
+        <button type="button" class="btn btn-ghost btn-danger" id="reminder-off">Turn off reminders</button>
+        <button type="submit" class="btn btn-primary" id="reminder-edit-save">Save reminder</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Event dialog -->
+  <dialog class="dialog" id="event-dialog" aria-labelledby="event-form-title">
+    <form id="event-form" novalidate>
+      <h2 id="event-form-title">Add work shift</h2>
+      <p class="dialog-note" id="event-note" hidden></p>
+      <label>Type
+        <select id="e-kind">
+          <option value="shift">Work shift</option>
+          <option value="study">Study session</option>
+        </select>
+      </label>
+      <label>Title<input id="e-title" maxlength="200" required autocomplete="off"></label>
+      <label>Date<input type="date" id="e-date" required></label>
+      <div class="field-row">
+        <label>Start<input type="time" id="e-start" required step="900"></label>
+        <label>End<input type="time" id="e-end" required step="900"></label>
+      </div>
+      <p class="field-hint" id="e-overnight" hidden>Ends the next day.</p>
+      <label id="e-task-field">For assignment (optional)
+        <select id="e-task"></select>
+      </label>
+      <p class="form-error" id="event-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-ghost" id="event-cancel">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="event-save">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Details dialog -->
+  <dialog class="dialog details" id="details-dialog" aria-labelledby="details-title">
+    <div class="details-head">
+      <span class="type-pill" id="details-type"></span>
+      <button type="button" class="icon-btn" id="details-close" aria-label="Close details">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <h2 id="details-title"></h2>
+    <dl class="details-list" id="details-list"></dl>
+    <div class="dialog-actions" id="details-actions"></div>
+  </dialog>
+
+  <!-- Find study time preview -->
+  <dialog class="dialog plan" id="plan-dialog" aria-labelledby="plan-title">
+    <div class="details-head">
+      <span class="type-pill kind-study" id="plan-pill">Find study time</span>
+      <button type="button" class="icon-btn" id="plan-close" aria-label="Close">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <h2 id="plan-title"></h2>
+    <p class="plan-due" id="plan-due"></p>
+    <div id="plan-body" aria-live="polite"></div>
+    <p class="form-error" id="plan-error" role="alert" hidden></p>
+    <div class="dialog-actions" id="plan-actions"></div>
+  </dialog>
+
+  <!-- Weekly study hours -->
+  <dialog class="dialog" id="hours-dialog" aria-labelledby="hours-title">
+    <form id="hours-form" novalidate>
+      <h2 id="hours-title">Study hours</h2>
+      <p class="panel-hint">Choose when you can usually study each week. Find time only suggests sessions in these hours, around your shifts and other sessions. Times are your local time.</p>
+      <div class="hours-grid" id="hours-grid"></div>
+      <p class="form-error" id="hours-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-ghost" id="hours-cancel">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="hours-save">Save study hours</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="{{ url_for('static', filename='reminders.js') }}"></script>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+  <script src="{{ url_for('static', filename='voice.js') }}"></script>
+</body>
+</html>

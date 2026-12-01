@@ -1,0 +1,6 @@
+Flask>=3.1,<4
+Werkzeug>=3.1,<4
+# Production server for Linux hosts (not used on Windows).
+gunicorn>=22,<24; sys_platform != "win32"
+# Timezone data for zoneinfo (needed on Windows, harmless elsewhere).
+tzdata>=2024.1

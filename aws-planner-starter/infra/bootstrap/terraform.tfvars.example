@@ -1,0 +1,4 @@
+region             = "us-east-1"
+state_bucket_name  = "magnus-dev-tfstate-REPLACE_WITH_ACCOUNT_ID"
+budget_email       = "REPLACE_WITH_YOUR_EMAIL"
+monthly_budget_usd = 20

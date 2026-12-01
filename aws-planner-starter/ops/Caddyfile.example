@@ -1,0 +1,14 @@
+# Rendered by ops/host/setup-host.sh: __SITE__ becomes the site address and
+# __TLS_LINE__ becomes "    tls internal" for a bare IPv4 site (self-signed cert;
+# ACME cannot validate a 443 port reachable from only one address) or stays empty
+# for a real hostname (automatic ACME; port 443 must be publicly reachable and
+# DNS must already point at this host).
+__SITE__ {
+__TLS_LINE__
+    reverse_proxy 127.0.0.1:8000
+    log {
+        output file /var/log/planner/proxy.log
+    }
+}
+# No port 80 rule is in Terraform. HTTP redirect needs a separately reviewed rule.
+# Verify Host, Origin and X-Forwarded-Proto handling before public account use.

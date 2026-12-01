@@ -1,0 +1,22 @@
+[Unit]
+Description=Work and Study Planner
+After=network-online.target
+Wants=network-online.target
+RequiresMountsFor=/var/lib/planner
+[Service]
+User=planner
+Group=planner
+WorkingDirectory=/opt/planner/current
+Environment=PLANNER_DB_PATH=/var/lib/planner/planner.db
+Environment=PLANNER_COOKIE_SECURE=1
+EnvironmentFile=-/etc/planner/runtime.env
+ExecStart=/opt/planner/current/.venv/bin/gunicorn --workers 1 --threads 4 --bind 127.0.0.1:8000 --access-logfile /var/log/planner/access.log --error-logfile /var/log/planner/app.log app:app
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/planner /var/log/planner
+[Install]
+WantedBy=multi-user.target

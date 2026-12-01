@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Work & Study — Sign in to your planner</title>
+  <meta name="description" content="Sign in to your Work & Study Planner, where shifts, meetings and study sessions share one week.">
+  <meta property="og:title" content="Work & Study — Sign in to your planner"><meta property="og:description" content="Scroll from a student's desk into a week that makes room for study."><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap">
+  <link rel="stylesheet" href="/static/login.css">
+</head>
+<body>
+  <main class="entry">
+    <div class="scroll-story" id="scroll-story">
+      <div class="stage" id="stage">
+        <div class="camera" id="camera">
+          <img class="desk-photo" src="/static/desk-dusk.png" width="1536" height="1024" alt="A student's desk at dusk: a warm lamp, a closed black notebook and a pencil, with a blue window behind." fetchpriority="high">
+          <svg class="cover-trace" viewBox="0 0 1536 1024" aria-hidden="true"><polygon id="cover-trace" pathLength="1" points="158,420 741,336 1044,643 314,770"/></svg>
+          <p class="invitation" id="invitation" aria-hidden="true">Scroll to reveal your week <span>↓</span></p>
+          <div class="sheet-shadow" id="sheet-shadow" aria-hidden="true"></div>
+          <section class="sheet" id="sheet" aria-label="Sample week, fictional calendar">
+            <span class="sheet-edge" aria-hidden="true"></span>
+            <div class="sheet-rules" aria-hidden="true"></div>
+            <div class="sheet-content">
+              <header class="sheet-head"><span>SAMPLE WEEK · FICTIONAL</span><strong>Tuesday &amp; Wednesday</strong></header>
+              <div class="sheet-days"><span></span><b>Tue</b><b>Wed</b></div>
+              <div class="sheet-grid">
+                <div class="hours" aria-hidden="true"><span>5 PM</span><span>6 PM</span><span>7 PM</span><span>8 PM</span><span>9 PM</span></div>
+                <div class="day">
+                  <div class="evt work" id="sample-shift"><b>Meeting with clients</b><small id="shift-hours">5–6 PM · Work</small></div>
+                  <div class="overlap" id="overlap" aria-hidden="true"></div>
+                  <div class="evt study" id="sample-study"><b>Cloud computing paper</b><small id="study-hours">6–7 PM · Study</small></div>
+                </div>
+                <div class="day"><div class="deadline"><b>Paper due</b><small>Wed · 9 PM deadline</small></div></div>
+              </div>
+              <p class="sheet-caption" id="sheet-caption">Meeting extended. Study moved to 7–8 PM.</p>
+            </div>
+          </section>
+        </div>
+        <button type="button" class="reveal" id="reveal" aria-pressed="false" aria-controls="sheet">Reveal sample week</button>
+        <p class="visually-hidden" id="scene-status" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+    <div class="form-shade" aria-hidden="true"></div>
+    <section class="signin" aria-labelledby="signin-heading">
+      <h1 id="signin-heading">Work <em>&amp;</em> Study</h1>
+      <p class="signin-subtitle" id="signin-subtitle">Sign in to your planner</p>
+      <form id="signin-form">
+        <label for="login-id">Login ID</label><input id="login-id" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="40" placeholder="Your login ID">
+        <label for="password">Password</label><div class="password-field"><input id="password" name="password" type="password" autocomplete="current-password" required maxlength="128" placeholder="Your password"><button type="button" id="show-password" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+        <p class="form-message" id="form-message" role="alert"></p>
+        <button class="signin-submit" id="signin-submit" type="submit"><span id="submit-label">Sign in</span></button>
+      </form>
+      <div class="registration"><span id="account-prompt">New here?</span><button type="button" id="register-toggle">Create account</button></div>
+      <p class="account-detail" id="account-detail">Classroom demo · Login ID: admin · Password: admin</p>
+    </section>
+  </main>
+  <script src="/static/sample-scene.js"></script>
+  <script src="/static/login.js"></script>
+</body>
+</html>
