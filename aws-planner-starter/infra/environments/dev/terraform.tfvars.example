@@ -7,4 +7,5 @@ https_cidrs              = ["0.0.0.0/0"]
 enable_rds               = false
 postgres_migration_ready = false
 # db_engine_version = "REPLACE_WITH_SUPPORTED_POSTGRESQL_VERSION"
-# alert_email = "YOUR_CONFIRMED_ALERT_ADDRESS"
+# site_domain = "your-domain.example"  # optional custom domain; www + old sslip host redirect to it
+alert_email = "YOUR_CONFIRMED_ALERT_ADDRESS"

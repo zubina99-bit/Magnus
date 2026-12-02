@@ -21,6 +21,7 @@ $Bucket = $outputs.storage_buckets.value.releases
 $BackupsBucket = $outputs.storage_buckets.value.backups
 $VolumeId = $outputs.data_volume_id.value
 if (-not $Site) { $Site = $outputs.site_hostname.value }
+$RedirectHosts = @($outputs.site_redirect_hosts.value) -join ' '
 $Name = (Get-Content (Join-Path $DevRoot 'terraform.tfvars') | Select-String '^name\s*=\s*"([^"]+)"').Matches.Groups[1].Value
 foreach ($v in 'InstanceId', 'Bucket', 'VolumeId', 'Site', 'Name') {
     if (-not (Get-Variable $v -ValueOnly)) { throw "missing value for $v" }
@@ -30,6 +31,7 @@ $commands = @(
     'set -euo pipefail',
     "export AWS_DEFAULT_REGION=$Region",
     "export ACME_EMAIL='$AcmeEmail'",
+    "export REDIRECT_HOSTS='$RedirectHosts'",
     'TMP=$(mktemp -d); cd "$TMP"',
     "aws s3 cp s3://$Bucket/releases/$ReleaseId/host-ops.tar.gz host-ops.tar.gz",
     "aws s3 cp s3://$Bucket/releases/$ReleaseId/host-ops.tar.gz.sha256 host-ops.tar.gz.sha256",

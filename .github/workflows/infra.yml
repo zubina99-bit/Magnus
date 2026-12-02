@@ -25,6 +25,7 @@ env:
   TF_VAR_db_engine_version: ${{ vars.TF_DB_ENGINE_VERSION }}
   TF_VAR_host_db_admin_access: ${{ vars.TF_HOST_DB_ADMIN_ACCESS }}
   TF_VAR_alert_email: ${{ secrets.TF_ALERT_EMAIL }}
+  TF_VAR_site_domain: ${{ vars.TF_SITE_DOMAIN }}
 jobs:
   plan:
     runs-on: ubuntu-latest

@@ -55,6 +55,13 @@ variable "host_db_admin_access" {
   description = "Temporarily lets the EC2 role read the RDS master secret for cutover; turn off afterwards."
 
 }
+variable "site_domain" {
+
+  type        = string
+  default     = null
+  description = "Public domain for the site (e.g. example.com); empty/null keeps the sslip.io hostname."
+
+}
 variable "alert_email" {
   type    = string
   default = null

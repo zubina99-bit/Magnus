@@ -105,6 +105,13 @@ Run from PowerShell 7 on Windows, in the `aws-planner-starter` directory. Set yo
 An instance replacement must reattach the retained data volume in the same AZ; setup-host.sh never
 formats a disk that has an existing filesystem or signatures.
 
+## Custom domain
+Set `site_domain` in `infra/environments/dev/terraform.tfvars` (or `TF_SITE_DOMAIN` for the
+pipeline) once DNS points at the instance's Elastic IP. `site_hostname`/`site_url` switch to
+the domain and `site_redirect_hosts` makes setup-host add Caddy redirect blocks for
+`www.<domain>` and the old sslip.io hostname (each gets its own ACME cert via TLS-ALPN, so
+only do this after the delegation is live — premature attempts hit ACME rate limits).
+
 ## Nightly backups and restore
 `magnus-backup.timer` runs `planner-backup` daily at 03:00 UTC (±15 min jitter). It makes a
 consistent online copy of every `*.db` under `/var/lib/planner` (root `planner.db`, per-account

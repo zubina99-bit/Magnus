@@ -125,6 +125,22 @@ fi
 {
     printf '%s' "${GLOBAL_OPTIONS}"
     sed -e "s|__SITE__|${SITE_ADDRESS}|g" -e "s|__TLS_LINE__|${TLS_LINE}|g" "${OPS_DIR}/Caddyfile.example"
+    # Optional alternate hostnames that redirect to the canonical site. Caddy
+    # obtains certs for them via TLS-ALPN like the main block, so their DNS must
+    # already point at this host before setup runs.
+    if [[ -n "${REDIRECT_HOSTS:-}" ]]; then
+        REDIRECT_LIST=()
+        for host in ${REDIRECT_HOSTS}; do
+            if [[ ! "${host}" =~ ^([a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,}$ ]]; then
+                echo "invalid REDIRECT_HOSTS entry: ${host}" >&2
+                exit 1
+            fi
+            REDIRECT_LIST+=("${host}")
+        done
+        printf -v REDIRECT_NAMES '%s, ' "${REDIRECT_LIST[@]}"
+        REDIRECT_NAMES="${REDIRECT_NAMES%, }"
+        printf '\n%s {\n    redir https://%s{uri} permanent\n}\n' "${REDIRECT_NAMES}" "${SITE}"
+    fi
 } > /etc/caddy/Caddyfile
 /usr/local/bin/caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
 # validate runs as root and may create the proxy log; the caddy service must own it.

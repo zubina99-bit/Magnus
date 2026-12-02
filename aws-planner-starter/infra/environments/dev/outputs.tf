@@ -31,11 +31,23 @@ output "rds_admin_secret_arn" {
   description = "ARN only, not a password. Never give this admin secret to the application role."
 
 }
+locals {
+
+  site_domain      = var.site_domain != null && var.site_domain != "" ? var.site_domain : null
+  sslip_hostname   = "${replace(aws_eip.web.public_ip, ".", "-")}.sslip.io"
+  site_hostname_v  = coalesce(local.site_domain, local.sslip_hostname)
+  redirect_hosts_v = local.site_domain == null ? [] : ["www.${local.site_domain}", local.sslip_hostname]
+
+}
 output "site_hostname" {
-  value = "${replace(aws_eip.web.public_ip, ".", "-")}.sslip.io"
+  value = local.site_hostname_v
 }
 output "site_url" {
-  value = "https://${replace(aws_eip.web.public_ip, ".", "-")}.sslip.io"
+  value = "https://${local.site_hostname_v}"
+}
+output "site_redirect_hosts" {
+  value       = local.redirect_hosts_v
+  description = "Alternate hostnames that redirect to site_hostname (e.g. www + the old sslip host)."
 }
 output "backups_bucket" {
   value = aws_s3_bucket.storage["backups"].id
